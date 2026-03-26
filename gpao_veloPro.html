@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VéloPro GPAO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+:root{--bg0:#0a0b0e;--bg1:#11141a;--bg2:#181c24;--bg3:#1e232e;--bg4:#252b38;--border:#2a3040;--border2:#343d52;--amber:#f59e0b;--amber-dim:#b4730a;--amber-glow:rgba(245,158,11,.12);--green:#22c55e;--green-dim:#15803d;--red:#ef4444;--red-dim:#991b1b;--blue:#3b82f6;--text0:#f1f5f9;--text1:#94a3b8;--text2:#64748b;--text3:#3d4a5e;--mono:'IBM Plex Mono',monospace;--sans:'IBM Plex Sans',sans-serif;--sidebar:220px}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg0);color:var(--text0);font-family:var(--sans);overflow:hidden}
+#app{display:flex;height:100vh}
+#sidebar{width:var(--sidebar);background:var(--bg1);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.logo{padding:20px 16px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--amber);letter-spacing:-.5px}
+.logo-sub{font-size:10px;color:var(--text2);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.nav-section{padding:8px 0}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:6px 16px 4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 16px;cursor:pointer;font-size:12.5px;color:var(--text1);transition:all .15s;border-left:2px solid transparent}
+.nav-item:hover{color:var(--text0);background:var(--bg2)}
+.nav-item.active{color:var(--amber);background:var(--amber-glow);border-left-color:var(--amber)}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0;margin-left:auto}
+.nav-item.active .nav-dot{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.nav-badge{font-family:var(--mono);font-size:10px;background:var(--red-dim);color:#fca5a5;padding:1px 5px;border-radius:3px;margin-left:auto}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{height:52px;background:var(--bg1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+.page-title{font-size:14px;font-weight:600;color:var(--text0)}
+.page-sub{font-size:11px;color:var(--text2);font-family:var(--mono)}
+.top-sep{flex:1}
+.btn{font-family:var(--sans);font-size:12px;font-weight:500;padding:6px 14px;border-radius:5px;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text1);transition:all .15s}
+.btn:hover{background:var(--bg4);color:var(--text0)}
+.btn-primary{background:var(--amber);color:#000;border-color:var(--amber);font-weight:600}
+.btn-primary:hover{background:#fbbf24}
+.btn-danger{background:var(--red-dim);color:#fca5a5;border-color:#7f1d1d}
+.btn-success{background:var(--green-dim);color:#86efac;border-color:#14532d}
+#content{flex:1;overflow-y:auto;padding:24px}
+.view{display:none}
+.view.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:16px}
+.card-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.card-title{font-size:12px;font-weight:600;color:var(--text0);text-transform:uppercase;letter-spacing:.5px}
+.card-sub{font-size:11px;color:var(--text2);margin-left:auto;font-family:var(--mono)}
+.grid{display:grid;gap:16px;margin-bottom:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:repeat(4,1fr)}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px}
+.kpi-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text2)}
+.kpi-val{font-family:var(--mono);font-size:28px;font-weight:600;color:var(--text0);margin:4px 0 2px}
+.kpi-val.amber{color:var(--amber)}
+.kpi-val.green{color:var(--green)}
+.kpi-val.red{color:var(--red)}
+.kpi-trend{font-size:11px;color:var(--text2)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--bg3);padding:9px 12px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:hover{background:var(--bg3)}
+tbody td{padding:9px 12px;color:var(--text0);font-family:var(--mono);font-size:12px}
+.td-label{font-family:var(--sans);color:var(--text1);font-size:12px}
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;letter-spacing:.5px}
+.tag-pf{background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.3)}
+.tag-sf{background:rgba(168,85,247,.15);color:#d8b4fe;border:1px solid rgba(168,85,247,.3)}
+.tag-mp{background:rgba(245,158,11,.12);color:#fcd34d;border:1px solid rgba(245,158,11,.3)}
+.tag-co{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.3)}
+.tag-ok{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.3)}
+.tag-warn{background:rgba(245,158,11,.12);color:#fcd34d;border:1px solid rgba(245,158,11,.3)}
+.tag-err{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+.tag-plan{background:rgba(99,102,241,.12);color:#a5b4fc;border:1px solid rgba(99,102,241,.3)}
+.tag-done{background:rgba(34,197,94,.12);color:#86efac;border:1px solid rgba(34,197,94,.3)}
+.prog-bar{background:var(--bg4);border-radius:2px;height:5px;width:80px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width .3s}
+.bom-row{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--border);font-size:12px}
+.bom-row:hover{background:var(--bg3)}
+.stock-bar{height:6px;border-radius:3px;flex:1;background:var(--bg4);overflow:hidden;min-width:60px;max-width:100px}
+.stock-fill{height:100%;border-radius:3px}
+.mrp-lv1 td:nth-child(2){padding-left:24px}
+.mrp-lv2 td:nth-child(2){padding-left:44px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:100}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:10px;width:500px;max-width:95vw;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:slideUp .2s ease}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:14px;font-weight:600}
+.modal-close{cursor:pointer;color:var(--text2);font-size:18px}
+.modal-close:hover{color:var(--text0)}
+.modal-body{padding:20px}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+.form-row{margin-bottom:14px}
+.form-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:5px;display:block}
+.form-input{width:100%;padding:8px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:5px;color:var(--text0);font-family:var(--mono);font-size:12px;outline:none;transition:border .15s}
+.form-input:focus{border-color:var(--amber)}
+.form-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.alert{border-radius:6px;padding:10px 14px;font-size:12px;margin-bottom:12px;border:1px solid;display:flex;align-items:flex-start;gap:8px}
+.alert-warn{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);color:#fcd34d}
+.alert-err{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.3);color:#fca5a5}
+.alert-ok{background:rgba(34,197,94,.08);border-color:rgba(34,197,94,.3);color:#86efac}
+.alert-info{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.3);color:#93c5fd}
+.timeline{padding:8px 0}
+.tl-item{display:flex;gap:12px;padding:10px 16px}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);margin-top:4px;flex-shrink:0;box-shadow:0 0 8px var(--amber)}
+.tl-dot.green{background:var(--green);box-shadow:0 0 8px var(--green)}
+.tl-dot.gray{background:var(--text3);box-shadow:none}
+.tl-content{flex:1}
+.tl-title{font-size:12px;font-weight:500;color:var(--text0)}
+.tl-date{font-family:var(--mono);font-size:11px;color:var(--text2);margin-top:2px}
+.tl-line{margin-left:27px;border-left:1px solid var(--border);height:8px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+<div id="app">
+<nav id="sidebar">
+  <div class="logo">
+    <div class="logo-mark">&#9651; VéloPro</div>
+    <div class="logo-sub">GPAO &middot; MRP v2.1</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Tableau de bord</div>
+    <div class="nav-item active" onclick="nav('dashboard')"><span>&#9672;</span> Dashboard <span class="nav-dot"></span></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Données Techniques</div>
+    <div class="nav-item" onclick="nav('articles')"><span>&#11041;</span> Articles</div>
+    <div class="nav-item" onclick="nav('nomenclature')"><span>&#10697;</span> Nomenclatures BOM</div>
+    <div class="nav-item" onclick="nav('gammes')"><span>&#10227;</span> Gammes &amp; Ressources</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Planification</div>
+    <div class="nav-item" onclick="nav('pic')"><span>&#8961;</span> PIC</div>
+    <div class="nav-item" onclick="nav('pdp')"><span>&#8903;</span> PDP</div>
+    <div class="nav-item" onclick="nav('mrp')"><span>&#9881;</span> Calcul MRP</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Flux Production</div>
+    <div class="nav-item" onclick="nav('stocks')"><span>&#9638;</span> Stocks <span class="nav-badge" id="badge-stock">5</span></div>
+    <div class="nav-item" onclick="nav('commandes')"><span>&#9655;</span> Commandes clients</div>
+    <div class="nav-item" onclick="nav('of')"><span>&#9874;</span> Ordres de fabrication</div>
+    <div class="nav-item" onclick="nav('oa')"><span>&#8599;</span> Ordres d'achat</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Flux Logistique</div>
+    <div class="nav-item" onclick="nav('reception')"><span>&#8595;</span> Réception / QC</div>
+    <div class="nav-item" onclick="nav('livraisons')"><span>&#8593;</span> Livraisons</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Gestion</div>
+    <div class="nav-item" onclick="nav('compta')"><span>&#8801;</span> Comptabilité</div>
+  </div>
+</nav>
+<div id="main">
+  <div id="topbar">
+    <div>
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="page-sub" id="page-sub">Vue d'ensemble production — Vélo 26''</div>
+    </div>
+    <div class="top-sep"></div>
+    <button class="btn" onclick="showModal('cmd')">+ Commande</button>
+    <button class="btn btn-primary" onclick="runMRP()">&#9881; Lancer MRP</button>
+  </div>
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div id="view-dashboard" class="view active">
+      <div class="grid g4">
+        <div class="kpi"><div class="kpi-label">Vélos en stock</div><div class="kpi-val amber" id="kpi-velo">3</div><div class="kpi-trend">Stock sécu : 2 u</div></div>
+        <div class="kpi"><div class="kpi-label">Commandes</div><div class="kpi-val green" id="kpi-cmds">2</div><div class="kpi-trend">18 unités · 8 060 € HT</div></div>
+        <div class="kpi"><div class="kpi-label">OF planifiés</div><div class="kpi-val" id="kpi-of">0</div><div class="kpi-trend">Après calcul MRP</div></div>
+        <div class="kpi"><div class="kpi-label">Alertes stock</div><div class="kpi-val red" id="kpi-alerts">5</div><div class="kpi-trend">Articles sous seuil</div></div>
+      </div>
+      <div class="grid g2">
+        <div class="card"><div class="card-header"><span class="card-title">Alertes stock critique</span><span class="card-sub">Stock &lt; sécurité</span></div><div id="dash-alerts"></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Activité récente</span></div><div class="timeline" id="dash-activity"></div></div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">Commandes clients</span><span class="card-sub" id="dash-cmd-count"></span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>N° Cmd</th><th>Client</th><th>Article</th><th>Qté</th><th>Livraison</th><th>Montant HT</th><th>Statut</th></tr></thead><tbody id="dash-cmd-table"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- ARTICLES -->
+    <div id="view-articles" class="view">
+      <div class="alert alert-info">Référentiel articles — 10 articles définis pour le vélo 26''</div>
+      <div class="card"><div class="card-header"><span class="card-title">Articles</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Désignation</th><th>Type</th><th>Unité</th><th>Délai appro</th><th>Stock sécu</th><th>Coût unitaire</th></tr></thead><tbody id="tbl-articles"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- NOMENCLATURE -->
+    <div id="view-nomenclature" class="view">
+      <div class="alert alert-info">Nomenclature 3 niveaux — Produit fini → Sous-ensembles → Composants / Matières premières</div>
+      <div class="card"><div class="card-header"><span class="card-title">BOM — VELO-001 Vélo complet 26''</span></div>
+        <div style="padding:8px 0"><div style="display:flex;gap:8px;padding:8px 12px;background:var(--bg3);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);border-bottom:1px solid var(--border)">
+          <span style="width:200px">Structure</span><span style="width:90px">Code</span><span style="flex:1">Désignation</span><span style="width:50px;text-align:right">Qté</span><span style="width:40px">Unité</span><span style="width:80px;text-align:right">Type</span><span style="width:60px;text-align:right">Délai</span>
+        </div><div id="bom-tree"></div></div>
+      </div>
+    </div>
+
+    <!-- GAMMES -->
+    <div id="view-gammes" class="view">
+      <div class="grid g2">
+        <div class="card"><div class="card-header"><span class="card-title">Gammes de fabrication</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Article</th><th>Version</th><th>Ops</th><th>Tps/u (h)</th></tr></thead><tbody id="tbl-gammes"></tbody></table></div>
+        </div>
+        <div class="card"><div class="card-header"><span class="card-title">Postes de travail</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Désignation</th><th>Capacité/j</th><th>Taux €/h</th></tr></thead><tbody id="tbl-ressources"></tbody></table></div>
+        </div>
+      </div>
+      <div class="card" id="gamme-detail-card" style="display:none">
+        <div class="card-header"><span class="card-title" id="gamme-detail-title">Détail gamme</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>N° Op</th><th>Opération</th><th>Ressource</th><th>Tps unit.</th><th>Tps réglage</th><th>Total (10u)</th></tr></thead><tbody id="tbl-gamme-ops"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PIC -->
+    <div id="view-pic" class="view">
+      <div class="alert alert-info">PIC — Formule : Production = max(0, Prévisions - Stock début + Stock sécurité)</div>
+      <div class="card"><div class="card-header"><span class="card-title">PIC 2025 — VELO-001</span><span class="card-sub">Stock sécurité = 2 vélos</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Période</th><th>Prév. ventes</th><th>Stock début</th><th>Stock sécu</th><th>Production prévue</th><th>Stock fin</th><th>État</th></tr></thead><tbody id="tbl-pic"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- PDP -->
+    <div id="view-pdp" class="view">
+      <div class="alert alert-info">PDP — Horizon 8 semaines · Lot-pour-lot · Capacité infinie</div>
+      <div class="card"><div class="card-header"><span class="card-title">PDP — Semaines glissantes</span><span class="card-sub" id="pdp-sub"></span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Semaine</th><th>Article</th><th>Cmds fermes</th><th>Stock dispo</th><th>Stock sécu</th><th>Besoin net</th><th>Ordre suggéré</th></tr></thead><tbody id="tbl-pdp"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- MRP -->
+    <div id="view-mrp" class="view">
+      <div id="mrp-alert-zone"></div>
+      <div class="card"><div class="card-header"><span class="card-title">Calcul des Besoins Nets — MRP</span><span class="card-sub">Capacité infinie · Stock de sécurité intégré</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Niv.</th><th>Article</th><th>Désignation</th><th>Besoin brut</th><th>Stock</th><th>Sécu</th><th>Besoin net</th><th>Ordre</th><th>Date besoin</th><th>Lancement</th><th>Origine</th></tr></thead><tbody id="tbl-mrp"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- STOCKS -->
+    <div id="view-stocks" class="view">
+      <div id="stock-alerts"></div>
+      <div class="card"><div class="card-header"><span class="card-title">État des Stocks</span><span class="card-sub">Niveau vs seuil de sécurité</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Désignation</th><th>Type</th><th>Disponible</th><th>Stock sécu</th><th>Couverture</th><th>État</th></tr></thead><tbody id="tbl-stocks"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- COMMANDES -->
+    <div id="view-commandes" class="view">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px"><button class="btn btn-primary" onclick="showModal('cmd')">+ Nouvelle commande</button></div>
+      <div class="card"><div class="card-header"><span class="card-title">Commandes Clients</span><span class="card-sub" id="cmd-total-sub"></span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>N° Commande</th><th>Client</th><th>Article</th><th>Qté</th><th>Livraison</th><th>Prix unit.</th><th>Total HT</th><th>Statut</th></tr></thead><tbody id="tbl-commandes"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- OF -->
+    <div id="view-of" class="view">
+      <div class="grid g2">
+        <div class="kpi"><div class="kpi-label">OF Planifiés</div><div class="kpi-val amber" id="kpi-of-plan">0</div></div>
+        <div class="kpi"><div class="kpi-label">OF Lancés / Terminés</div><div class="kpi-val green" id="kpi-of-lance">0</div></div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">Ordres de Fabrication</span><span class="card-sub">Généré par le MRP</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>N° OF</th><th>Article</th><th>Désignation</th><th>Qté</th><th>Début</th><th>Fin</th><th>Gamme</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="tbl-of"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- OA -->
+    <div id="view-oa" class="view">
+      <div class="card"><div class="card-header"><span class="card-title">Ordres d'Achat</span><span class="card-sub">Généré par le MRP</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>N° OA</th><th>Article</th><th>Désignation</th><th>Fournisseur</th><th>Qté</th><th>Prix unit.</th><th>Total HT</th><th>Livraison</th><th>Statut</th><th>Action</th></tr></thead><tbody id="tbl-oa"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- RECEPTION -->
+    <div id="view-reception" class="view">
+      <div class="grid g2">
+        <div class="card"><div class="card-header"><span class="card-title">OA en attente</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>N° OA</th><th>Article</th><th>Qté</th><th>Livraison</th><th>Action</th></tr></thead><tbody id="tbl-oa-attente"></tbody></table></div>
+        </div>
+        <div class="card"><div class="card-header"><span class="card-title">Bons de réception</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>N° BR</th><th>OA</th><th>Article</th><th>Reçu</th><th>Conf.</th><th>Date</th><th>Contrôleur</th></tr></thead><tbody id="tbl-br"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVRAISONS -->
+    <div id="view-livraisons" class="view">
+      <div class="grid g2">
+        <div class="card"><div class="card-header"><span class="card-title">À expédier</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>N° Cmd</th><th>Client</th><th>Qté</th><th>Date souhaitée</th><th>Stock</th><th>Action</th></tr></thead><tbody id="tbl-livr-attente"></tbody></table></div>
+        </div>
+        <div class="card"><div class="card-header"><span class="card-title">Bons de livraison</span></div>
+          <div class="tbl-wrap"><table><thead><tr><th>N° BL</th><th>Client</th><th>Article</th><th>Qté</th><th>Date</th><th>Montant HT</th></tr></thead><tbody id="tbl-bl"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPTA -->
+    <div id="view-compta" class="view">
+      <div class="grid g3">
+        <div class="kpi"><div class="kpi-label">CA Ventes</div><div class="kpi-val green" id="kpi-ca">0 €</div></div>
+        <div class="kpi"><div class="kpi-label">Coût achats</div><div class="kpi-val amber" id="kpi-achats">0 €</div></div>
+        <div class="kpi"><div class="kpi-label">Coût production</div><div class="kpi-val" id="kpi-prod">0 €</div></div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">Journal comptable</span><span class="card-sub">Partie double — PCG</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Date</th><th>Libellé</th><th>Débit</th><th>Crédit</th><th>Montant</th><th>Réf.</th></tr></thead><tbody id="tbl-compta"></tbody></table></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODAL COMMANDE -->
+<div class="modal-overlay" id="modal-cmd">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title">Nouvelle commande client</span><span class="modal-close" onclick="closeModal('cmd')">&#10005;</span></div>
+    <div class="modal-body">
+      <div class="form-row"><label class="form-label">Client</label><input id="f-client" class="form-input" value="Sport Plus SARL"></div>
+      <div class="form-row2">
+        <div class="form-row"><label class="form-label">Article</label><select id="f-article" class="form-input"><option value="VELO-001">VELO-001 — Vélo 26''</option></select></div>
+        <div class="form-row"><label class="form-label">Quantité</label><input id="f-qty" class="form-input" type="number" value="5" min="1"></div>
+      </div>
+      <div class="form-row2">
+        <div class="form-row"><label class="form-label">Date livraison</label><input id="f-date" class="form-input" type="date"></div>
+        <div class="form-row"><label class="form-label">Prix unitaire (€)</label><input id="f-prix" class="form-input" type="number" value="450" step="0.01"></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('cmd')">Annuler</button><button class="btn btn-primary" onclick="saveCmd()">Enregistrer</button></div>
+  </div>
+</div>
+
+<!-- MODAL RECEPTION -->
+<div class="modal-overlay" id="modal-reception">
+  <div class="modal">
+    <div class="modal-head"><span class="modal-title" id="modal-recept-title">Réceptionner OA</span><span class="modal-close" onclick="closeModal('reception')">&#10005;</span></div>
+    <div class="modal-body">
+      <div class="form-row"><label class="form-label">Quantité reçue</label><input id="r-qty" class="form-input" type="number"></div>
+      <div class="form-row"><label class="form-label">Contrôleur QC</label><input id="r-ctrl" class="form-input" value="Hassan B."></div>
+      <div class="form-row"><label class="form-label">Conformité</label>
+        <select id="r-conf" class="form-input"><option value="1">Conforme ✓</option><option value="0">Non conforme ✗</option></select>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeModal('reception')">Annuler</button><button class="btn btn-primary" onclick="saveReception()">Valider réception</button></div>
+  </div>
+</div>
+
+<script>
+// ═══════════ DONNÉES MAÎTRES ═══════════
+const ARTICLES=[
+  {code:'VELO-001',name:"Vélo complet 26''",type:'PF',unite:'U',delai:5, secu:2, cout:350},
+  {code:'CADRE-01',name:'Cadre aluminium',   type:'SF',unite:'U',delai:3, secu:3, cout:80},
+  {code:'ROUE-AV', name:"Roue avant 26''",   type:'SF',unite:'U',delai:2, secu:4, cout:30},
+  {code:'ROUE-AR', name:"Roue arrière 26''", type:'SF',unite:'U',delai:2, secu:4, cout:35},
+  {code:'ALU-T45', name:'Tube alu 45 mm',    type:'MP',unite:'m',delai:7, secu:10,cout:4.5},
+  {code:'JANTE-26',name:"Jante acier 26''",  type:'CO',unite:'U',delai:5, secu:5, cout:12},
+  {code:'RAYON-01',name:'Rayon 260 mm',      type:'CO',unite:'U',delai:5, secu:50,cout:0.3},
+  {code:'PNEU-26', name:'Pneu 26x1.75',      type:'CO',unite:'U',delai:4, secu:8, cout:8},
+  {code:'DERAL-01',name:'Dérailleur 7 vit.', type:'CO',unite:'U',delai:6, secu:3, cout:25},
+  {code:'FREIN-01',name:'Kit freins V-brake',type:'CO',unite:'U',delai:5, secu:3, cout:15},
+];
+const BOM=[
+  {parent:'VELO-001',child:'CADRE-01',qty:1, level:1},
+  {parent:'VELO-001',child:'ROUE-AV', qty:1, level:1},
+  {parent:'VELO-001',child:'ROUE-AR', qty:1, level:1},
+  {parent:'VELO-001',child:'DERAL-01',qty:1, level:1},
+  {parent:'VELO-001',child:'FREIN-01',qty:1, level:1},
+  {parent:'CADRE-01',child:'ALU-T45', qty:3, level:2},
+  {parent:'ROUE-AV', child:'JANTE-26',qty:1, level:2},
+  {parent:'ROUE-AV', child:'RAYON-01',qty:36,level:2},
+  {parent:'ROUE-AV', child:'PNEU-26', qty:1, level:2},
+  {parent:'ROUE-AR', child:'JANTE-26',qty:1, level:2},
+  {parent:'ROUE-AR', child:'RAYON-01',qty:36,level:2},
+  {parent:'ROUE-AR', child:'PNEU-26', qty:1, level:2},
+];
+const GAMMES=[
+  {article:'VELO-001',version:'v1',ops:[
+    {num:10,name:'Assemblage cadre+roues',res:'MONTAG',tu:0.5,tr:0.25},
+    {num:20,name:'Montage transmission',  res:'MONTAG',tu:0.3,tr:0.10},
+    {num:30,name:'Réglage & contrôle QC', res:'MONTAG',tu:0.2,tr:0.10},
+  ]},
+  {article:'CADRE-01',version:'v1',ops:[
+    {num:10,name:'Découpe tubes',res:'SOUDAG',tu:0.2,tr:0.20},
+    {num:20,name:'Soudage cadre',res:'SOUDAG',tu:0.6,tr:0.30},
+    {num:30,name:'Peinture',     res:'MONTAG',tu:0.3,tr:0.20},
+  ]},
+  {article:'ROUE-AV',version:'v1',ops:[
+    {num:10,name:'Montage jante+rayons',res:'ROUAT', tu:0.15,tr:0.10},
+    {num:20,name:'Montage pneu',        res:'MONTAG',tu:0.10,tr:0.05},
+  ]},
+];
+const RESSOURCES=[
+  {code:'SOUDAG',name:'Poste soudage',   cap:8,taux:60},
+  {code:'MONTAG',name:'Poste montage',   cap:8,taux:45},
+  {code:'ROUAT', name:'Roue automatique',cap:8,taux:70},
+];
+
+// ÉTAT
+let STOCKS={'VELO-001':3,'CADRE-01':2,'ROUE-AV':4,'ROUE-AR':3,'ALU-T45':15,'JANTE-26':6,'RAYON-01':100,'PNEU-26':5,'DERAL-01':1,'FREIN-01':2};
+let COMMANDES=[
+  {num:'CC-2025-001',client:'Sport Plus SARL',article:'VELO-001',qty:10,date:addDays(14),prix:450,statut:'Confirmée'},
+  {num:'CC-2025-002',client:'VéloShop Maroc', article:'VELO-001',qty:8, date:addDays(21),prix:445,statut:'Confirmée'},
+];
+let OF_LIST=[], OA_LIST=[], BR_LIST=[], BL_LIST=[], ECRITURES=[], MRP_RESULTS=[];
+let cptOF=1,cptOA=1,cptBR=1,cptBL=1,cptCmd=3;
+
+// ═══════════ UTILS ═══════════
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function fmtDate(s){return s?String(s).slice(0,10):'—';}
+function fmtNum(n,dec=0){if(n==null||isNaN(n))return '—';return parseFloat(n).toLocaleString('fr-FR',{minimumFractionDigits:dec,maximumFractionDigits:dec});}
+function art(c){return ARTICLES.find(a=>a.code===c)||{name:'?',type:'?',delai:0,secu:0,cout:0,unite:'U'};}
+function children(code){return BOM.filter(b=>b.parent===code);}
+function tagType(t){const m={PF:'tag-pf',SF:'tag-sf',MP:'tag-mp',CO:'tag-co'};return `<span class="tag ${m[t]||''}">${t}</span>`;}
+function tagStat(s){
+  if(s==='Planifié') return `<span class="tag tag-plan">Planifié</span>`;
+  if(s==='Lancé')    return `<span class="tag tag-warn">Lancé</span>`;
+  if(s==='Terminé')  return `<span class="tag tag-done">Terminé</span>`;
+  if(s==='Reçu')     return `<span class="tag tag-done">Reçu</span>`;
+  if(s==='Confirmée')return `<span class="tag tag-ok">Confirmée</span>`;
+  if(s==='Livrée')   return `<span class="tag tag-done">Livrée</span>`;
+  return `<span class="tag tag-warn">${s}</span>`;
+}
+function alertesStock(){return ARTICLES.filter(a=>(STOCKS[a.code]||0)<a.secu);}
+
+// ═══════════ MRP ═══════════
+function calcMRP(article,qty,dateBesoin,level,origine){
+  const a=art(article);
+  const stock=STOCKS[article]||0;
+  const secu=a.secu||0;
+  const delai=a.delai||0;
+  const bn=Math.max(0,qty-stock+secu);
+  const dl=new Date(dateBesoin);
+  dl.setDate(dl.getDate()-delai);
+  const dateLancement=dl.toISOString().slice(0,10);
+  const rows=[{article,name:a.name,level,besoinBrut:qty,stock,secu,besoinNet:bn,ordre:bn,dateBesoin,dateLancement,origine}];
+  if(bn>0) for(const c of children(article)) rows.push(...calcMRP(c.child,bn*c.qty,dateLancement,level+1,'OF-'+article));
+  return rows;
+}
+
+function runMRP(){
+  OF_LIST=[];OA_LIST=[];cptOF=1;cptOA=1;MRP_RESULTS=[];
+  for(const cmd of COMMANDES) MRP_RESULTS.push(...calcMRP(cmd.article,cmd.qty,cmd.date,0,cmd.num));
+  for(const r of MRP_RESULTS){
+    if(r.besoinNet<=0) continue;
+    const a=art(r.article);
+    if(a.type==='PF'||a.type==='SF'){
+      const g=GAMMES.find(x=>x.article===r.article);
+      OF_LIST.push({num:`OF-${String(cptOF++).padStart(5,'0')}`,article:r.article,name:a.name,
+        qtyPrev:r.besoinNet,dateDebut:r.dateLancement,dateFin:r.dateBesoin,
+        gamme:g?g.version:'—',composants:children(r.article).map(c=>({article:c.child,qty:r.besoinNet*c.qty})),statut:'Planifié'});
+    } else {
+      OA_LIST.push({num:`OA-${String(cptOA++).padStart(5,'0')}`,article:r.article,name:a.name,
+        fourn:'FOURN-'+r.article,qty:r.besoinNet,prixU:a.cout,dateLivraison:r.dateBesoin,statut:'En attente'});
+    }
+  }
+  document.getElementById('kpi-of').textContent=OF_LIST.length;
+  document.getElementById('badge-stock').textContent=alertesStock().length;
+  document.getElementById('kpi-alerts').textContent=alertesStock().length;
+  nav('mrp');
+}
+
+// ═══════════ NAV ═══════════
+const TITLES={
+  dashboard:['Dashboard',"Vue d'ensemble production — Vélo 26''"],
+  articles:['Articles','Référentiel articles et composants'],
+  nomenclature:['Nomenclatures BOM',"Bill of Materials — Vélo 26''"],
+  gammes:['Gammes & Ressources','Procédés de fabrication'],
+  pic:['PIC','Plan Industriel et Commercial 2025'],
+  pdp:['PDP','Programme Directeur de Production'],
+  mrp:['Calcul MRP','Calcul des Besoins Nets — Capacité infinie'],
+  stocks:['Stocks','Niveaux de stock vs seuils de sécurité'],
+  commandes:['Commandes Clients','Carnet de commandes'],
+  of:['Ordres de Fabrication','Suivi OF atelier'],
+  oa:["Ordres d'Achat",'Achats et approvisionnements'],
+  reception:['Réception / QC','Contrôle entrant fournisseurs'],
+  livraisons:['Livraisons','Expéditions clients'],
+  compta:['Comptabilité','Journal comptable — Contrôle de gestion'],
+};
+function nav(id){
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.getAttribute('onclick')===`nav('${id}')`));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  const[t,s]=TITLES[id]||[id,''];
+  document.getElementById('page-title').textContent=t;
+  document.getElementById('page-sub').textContent=s;
+  ({dashboard:renderDashboard,articles:renderArticles,nomenclature:renderNomenclature,gammes:renderGammes,
+    pic:renderPIC,pdp:renderPDP,mrp:renderMRP,stocks:renderStocks,commandes:renderCommandes,
+    of:renderOF,oa:renderOA,reception:renderReception,livraisons:renderLivraisons,compta:renderCompta})[id]?.();
+}
+
+// ═══════════ RENDERERS ═══════════
+function renderDashboard(){
+  const al=alertesStock();
+  document.getElementById('kpi-velo').textContent=STOCKS['VELO-001']||0;
+  document.getElementById('kpi-cmds').textContent=COMMANDES.length;
+  document.getElementById('kpi-of').textContent=OF_LIST.length;
+  document.getElementById('kpi-alerts').textContent=al.length;
+  document.getElementById('badge-stock').textContent=al.length;
+  document.getElementById('dash-alerts').innerHTML=al.length
+    ?al.map(a=>{const s=STOCKS[a.code]||0;const p=Math.min(100,Math.round(s/a.secu*100));
+      return `<div style="display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border)">
+        <div style="flex:1"><div style="font-size:12px;font-weight:600">${a.code}</div><div style="font-size:11px;color:var(--text2)">${a.name}</div></div>
+        <div style="font-family:var(--mono);color:var(--red)">${s}</div><div style="font-size:11px;color:var(--text2)">/ ${a.secu}</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${p}%;background:var(--red)"></div></div></div>`;}).join('')
+    :'<div style="padding:16px;color:var(--text2);font-size:12px">Aucune alerte</div>';
+  document.getElementById('dash-activity').innerHTML=`
+    <div class="tl-item"><div class="tl-dot green"></div><div class="tl-content"><div class="tl-title">Données techniques chargées</div><div class="tl-date">10 articles · 12 lignes BOM · 3 gammes</div></div></div>
+    <div class="tl-line"></div>
+    <div class="tl-item"><div class="tl-dot green"></div><div class="tl-content"><div class="tl-title">Commandes enregistrées</div><div class="tl-date">${COMMANDES.length} cmds · ${COMMANDES.reduce((s,c)=>s+c.qty,0)} vélos</div></div></div>
+    <div class="tl-line"></div>
+    <div class="tl-item"><div class="tl-dot ${OF_LIST.length?'green':'gray'}"></div><div class="tl-content"><div class="tl-title">MRP ${OF_LIST.length?'calculé':'en attente'}</div><div class="tl-date">${OF_LIST.length} OF · ${OA_LIST.length} OA</div></div></div>
+    <div class="tl-line"></div>
+    <div class="tl-item"><div class="tl-dot ${BL_LIST.length?'green':'gray'}"></div><div class="tl-content"><div class="tl-title">Livraisons ${BL_LIST.length?BL_LIST.length+' expédiées':'en attente'}</div><div class="tl-date">${BL_LIST.reduce((s,b)=>s+b.qty,0)} vélos livrés</div></div></div>`;
+  document.getElementById('dash-cmd-count').textContent=COMMANDES.length+' commandes';
+  document.getElementById('dash-cmd-table').innerHTML=COMMANDES.map(c=>`<tr>
+    <td><b style="color:var(--amber)">${c.num}</b></td><td class="td-label">${c.client}</td>
+    <td>${c.article}</td><td>${c.qty}</td><td>${fmtDate(c.date)}</td>
+    <td>${fmtNum(c.qty*c.prix,2)} €</td><td>${tagStat(c.statut)}</td></tr>`).join('');
+}
+
+function renderArticles(){
+  document.getElementById('tbl-articles').innerHTML=ARTICLES.map(a=>`<tr>
+    <td><b style="color:var(--amber)">${a.code}</b></td><td class="td-label">${a.name}</td>
+    <td>${tagType(a.type)}</td><td>${a.unite}</td><td>${a.delai} j</td>
+    <td>${a.secu} ${a.unite}</td><td>${fmtNum(a.cout,2)} €</td></tr>`).join('');
+}
+
+function renderNomenclature(){
+  let h=`<div class="bom-row" style="background:var(--bg3)">
+    <span style="width:200px;font-family:var(--mono);color:var(--amber);font-size:12px">VELO-001</span>
+    <span style="flex:1;font-weight:600">Vélo complet 26''</span>
+    <span style="width:50px;text-align:right;font-family:var(--mono)">1</span>
+    <span style="width:40px;color:var(--text2)">U</span>
+    <span style="width:80px;text-align:right">${tagType('PF')}</span>
+    <span style="width:60px;text-align:right;color:var(--text2);font-family:var(--mono)">5 j</span></div>`;
+  for(const l1 of BOM.filter(b=>b.parent==='VELO-001')){
+    const a1=art(l1.child);
+    h+=`<div class="bom-row">
+      <span style="width:200px;font-family:var(--mono);font-size:11px;color:var(--text2)">  &#9500;&#9472; <span style="color:var(--text0)">${l1.child}</span></span>
+      <span class="td-label" style="flex:1">${a1.name}</span>
+      <span style="width:50px;text-align:right;font-family:var(--mono)">x${l1.qty}</span>
+      <span style="width:40px;color:var(--text2)">${a1.unite}</span>
+      <span style="width:80px;text-align:right">${tagType(a1.type)}</span>
+      <span style="width:60px;text-align:right;color:var(--text2);font-family:var(--mono)">${a1.delai} j</span></div>`;
+    for(const l2 of BOM.filter(b=>b.parent===l1.child)){
+      const a2=art(l2.child);
+      h+=`<div class="bom-row" style="background:rgba(0,0,0,.1)">
+        <span style="width:200px;font-family:var(--mono);font-size:11px;color:var(--text3)">  &#9474;   &#9492;&#9472; <span style="color:var(--text2)">${l2.child}</span></span>
+        <span style="flex:1;color:var(--text2);font-size:12px">${a2.name}</span>
+        <span style="width:50px;text-align:right;font-family:var(--mono);color:var(--text1)">x${l2.qty}</span>
+        <span style="width:40px;color:var(--text2)">${a2.unite}</span>
+        <span style="width:80px;text-align:right">${tagType(a2.type)}</span>
+        <span style="width:60px;text-align:right;color:var(--text2);font-family:var(--mono)">${a2.delai} j</span></div>`;
+    }
+  }
+  document.getElementById('bom-tree').innerHTML=h;
+}
+
+function renderGammes(){
+  document.getElementById('tbl-gammes').innerHTML=GAMMES.map(g=>{
+    const a=art(g.article);const t=g.ops.reduce((s,o)=>s+o.tr+o.tu,0);
+    return `<tr style="cursor:pointer" onclick="showGammeDetail('${g.article}')">
+      <td><b style="color:var(--amber)">${g.article}</b></td><td class="td-label">${a.name}</td>
+      <td>${g.version}</td><td>${g.ops.length}</td><td>${fmtNum(t,2)}</td></tr>`;}).join('');
+  document.getElementById('tbl-ressources').innerHTML=RESSOURCES.map(r=>`<tr>
+    <td><b style="color:var(--amber)">${r.code}</b></td><td class="td-label">${r.name}</td>
+    <td>${r.cap} h/j</td><td>${r.taux} €/h</td></tr>`).join('');
+}
+function showGammeDetail(code){
+  const g=GAMMES.find(x=>x.article===code);if(!g) return;
+  document.getElementById('gamme-detail-title').textContent=`Gamme ${code} (${g.version})`;
+  document.getElementById('gamme-detail-card').style.display='block';
+  document.getElementById('tbl-gamme-ops').innerHTML=g.ops.map(op=>{
+    const r=RESSOURCES.find(x=>x.code===op.res)||{taux:50};const t10=op.tr+op.tu*10;
+    return `<tr><td>${op.num}</td><td class="td-label">${op.name}</td><td>${op.res}</td>
+      <td>${fmtNum(op.tu,2)} h</td><td>${fmtNum(op.tr,2)} h</td>
+      <td>${fmtNum(t10,2)} h (${fmtNum(t10*r.taux,2)} €)</td></tr>`;}).join('');
+}
+
+function renderPIC(){
+  const prev=[20,25,30,35,40,45,40,35,30,25,20,15];
+  const mois=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+  let s=STOCKS['VELO-001']||0,h='';
+  for(let i=0;i<12;i++){
+    const p=prev[i],prod=Math.max(0,p-s+2),fin=s+prod-p,ok=fin>=2;
+    h+=`<tr><td>2025-${mois[i]}</td><td>${p}</td><td>${fmtNum(s,1)}</td><td>2</td>
+      <td><b style="color:var(--amber)">${fmtNum(prod)}</b></td>
+      <td style="color:${ok?'var(--green)':'var(--red)'}">${fmtNum(fin,1)}</td>
+      <td>${ok?'<span class="tag tag-ok">OK</span>':'<span class="tag tag-err">Risque rupture</span>'}</td></tr>`;
+    s=fin;
+  }
+  document.getElementById('tbl-pic').innerHTML=h;
+}
+
+function getWeekStr(d){const j=new Date(d.getFullYear(),0,1);const w=Math.ceil(((d-j)/86400000+j.getDay()+1)/7);return `${d.getFullYear()}-S${String(w).padStart(2,'0')}`;}
+
+function renderPDP(){
+  document.getElementById('pdp-sub').textContent='Généré le '+new Date().toLocaleDateString('fr-FR');
+  const byWeek={};
+  for(const c of COMMANDES){const wk=getWeekStr(new Date(c.date));byWeek[wk]=(byWeek[wk]||0)+c.qty;}
+  let stock=STOCKS['VELO-001']||0,h='';
+  const today=new Date();
+  for(let i=0;i<8;i++){
+    const d=new Date(today);d.setDate(today.getDate()+i*7);
+    const wk=getWeekStr(d);const f=byWeek[wk]||0;const o=Math.max(0,f-stock+2);
+    h+=`<tr><td style="font-family:var(--mono)">${wk}</td><td>VELO-001</td>
+      <td style="color:${f>0?'var(--amber)':'var(--text2)'}">${f||'—'}</td>
+      <td>${fmtNum(stock,1)}</td><td>2</td>
+      <td style="color:var(--amber)">${fmtNum(o)}</td>
+      <td><b style="color:${o>0?'var(--amber)':'var(--text2)'}">${fmtNum(o)}</b></td></tr>`;
+    stock=Math.max(0,stock+o-f);
+  }
+  document.getElementById('tbl-pdp').innerHTML=h;
+}
+
+function renderMRP(){
+  if(!MRP_RESULTS.length){
+    document.getElementById('mrp-alert-zone').innerHTML='<div class="alert alert-info">&#9881; Cliquez sur "Lancer MRP" pour calculer les besoins nets.</div>';
+    document.getElementById('tbl-mrp').innerHTML='<tr><td colspan="11" style="text-align:center;color:var(--text2);padding:24px">Aucun résultat</td></tr>';
+    return;
+  }
+  document.getElementById('mrp-alert-zone').innerHTML=`<div class="alert alert-ok">&#10003; MRP calculé — ${MRP_RESULTS.length} lignes · ${OF_LIST.length} OF · ${OA_LIST.length} OA générés</div>`;
+  document.getElementById('tbl-mrp').innerHTML=MRP_RESULTS.map(r=>{
+    const bn=r.besoinNet;const c=bn>0?'color:var(--amber)':'color:var(--text2)';
+    const indent=''.padStart(r.level*2,' ');
+    return `<tr>
+      <td><span class="tag tag-plan">${r.level}</span></td>
+      <td style="color:var(--amber);font-family:var(--mono);padding-left:${12+r.level*16}px">${r.article}</td>
+      <td class="td-label">${r.name}</td>
+      <td>${fmtNum(r.besoinBrut,1)}</td><td>${fmtNum(r.stock,1)}</td><td>${fmtNum(r.secu,1)}</td>
+      <td style="${c};font-weight:600">${fmtNum(bn,1)}</td>
+      <td style="${c};font-weight:600">${fmtNum(r.ordre,1)}</td>
+      <td style="font-family:var(--mono);font-size:11px">${fmtDate(r.dateBesoin)}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--amber)">${fmtDate(r.dateLancement)}</td>
+      <td style="color:var(--text2);font-size:11px">${r.origine}</td></tr>`;}).join('');
+}
+
+function renderStocks(){
+  const al=alertesStock();
+  document.getElementById('stock-alerts').innerHTML=al.length?`<div class="alert alert-err">&#9888; ${al.length} article(s) sous seuil de sécurité : ${al.map(a=>a.code).join(', ')}</div>`:'';
+  document.getElementById('tbl-stocks').innerHTML=ARTICLES.map(a=>{
+    const s=STOCKS[a.code]||0,p=a.secu>0?Math.min(100,Math.round(s/a.secu*100)):100,ok=s>=a.secu;
+    const bg=p>=100?'var(--green)':p>=50?'var(--amber)':'var(--red)';
+    return `<tr><td><b style="color:var(--amber)">${a.code}</b></td><td class="td-label">${a.name}</td>
+      <td>${tagType(a.type)}</td><td>${fmtNum(s,1)} ${a.unite}</td>
+      <td>${fmtNum(a.secu,1)} ${a.unite}</td>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="stock-bar"><div class="stock-fill" style="width:${p}%;background:${bg}"></div></div>
+        <span style="font-size:11px;color:var(--text2);font-family:var(--mono)">${p}%</span></div></td>
+      <td>${ok?'<span class="tag tag-ok">OK</span>':'<span class="tag tag-err">Rupture sécu</span>'}</td></tr>`;}).join('');
+}
+
+function renderCommandes(){
+  let total=0;
+  document.getElementById('tbl-commandes').innerHTML=COMMANDES.map(c=>{total+=c.qty*c.prix;
+    return `<tr><td><b style="color:var(--amber)">${c.num}</b></td><td class="td-label">${c.client}</td>
+      <td>${c.article}</td><td>${c.qty}</td><td>${fmtDate(c.date)}</td>
+      <td>${fmtNum(c.prix,2)} €</td><td><b>${fmtNum(c.qty*c.prix,2)} €</b></td>
+      <td>${tagStat(c.statut)}</td></tr>`;}).join('');
+  document.getElementById('cmd-total-sub').textContent=`${COMMANDES.length} cmds · ${fmtNum(total,2)} €`;
+}
+
+function renderOF(){
+  document.getElementById('kpi-of-plan').textContent=OF_LIST.filter(o=>o.statut==='Planifié').length;
+  document.getElementById('kpi-of-lance').textContent=OF_LIST.filter(o=>o.statut==='Lancé'||o.statut==='Terminé').length;
+  if(!OF_LIST.length){document.getElementById('tbl-of').innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--text2);padding:24px">Aucun OF — Lancez le MRP</td></tr>';return;}
+  document.getElementById('tbl-of').innerHTML=OF_LIST.map(o=>{
+    const act=o.statut==='Planifié'?`<button class="btn" style="font-size:10px;padding:3px 8px" onclick="lancerOF('${o.num}')">Lancer</button>`
+      :o.statut==='Lancé'?`<button class="btn btn-success" style="font-size:10px;padding:3px 8px" onclick="cloturerOF('${o.num}')">Clôturer</button>`:'—';
+    return `<tr><td><b style="color:var(--amber)">${o.num}</b></td><td>${o.article}</td>
+      <td class="td-label">${o.name}</td><td>${fmtNum(o.qtyPrev)}</td>
+      <td style="font-size:11px">${fmtDate(o.dateDebut)}</td><td style="font-size:11px">${fmtDate(o.dateFin)}</td>
+      <td>${o.gamme}</td><td>${tagStat(o.statut)}</td><td>${act}</td></tr>`;}).join('');
+}
+
+function lancerOF(num){
+  const o=OF_LIST.find(x=>x.num===num);if(!o) return;
+  o.statut='Lancé';
+  for(const c of o.composants) STOCKS[c.article]=(STOCKS[c.article]||0)-c.qty;
+  renderOF();
+}
+function cloturerOF(num){
+  const o=OF_LIST.find(x=>x.num===num);if(!o) return;
+  o.statut='Terminé';
+  STOCKS[o.article]=(STOCKS[o.article]||0)+o.qtyPrev;
+  const a=art(o.article);const m=o.qtyPrev*a.cout*1.2;
+  ECRITURES.push({date:addDays(0),libelle:`Clôture ${num} — ${o.name}`,debit:'35000',credit:'71200',montant:m,ref:num});
+  renderOF();document.getElementById('kpi-velo').textContent=STOCKS['VELO-001']||0;
+}
+
+function renderOA(){
+  if(!OA_LIST.length){document.getElementById('tbl-oa').innerHTML='<tr><td colspan="10" style="text-align:center;color:var(--text2);padding:24px">Aucun OA — Lancez le MRP</td></tr>';return;}
+  document.getElementById('tbl-oa').innerHTML=OA_LIST.map(o=>{
+    const act=o.statut==='En attente'?`<button class="btn" style="font-size:10px;padding:3px 8px" onclick="openRecept('${o.num}')">Réceptionner</button>`:'<span style="color:var(--green);font-size:11px">&#10003; Reçu</span>';
+    return `<tr><td><b style="color:var(--amber)">${o.num}</b></td><td>${o.article}</td>
+      <td class="td-label">${o.name}</td><td style="color:var(--text2)">${o.fourn}</td>
+      <td>${fmtNum(o.qty)}</td><td>${fmtNum(o.prixU,2)} €</td>
+      <td><b>${fmtNum(o.qty*o.prixU,2)} €</b></td><td style="font-size:11px">${fmtDate(o.dateLivraison)}</td>
+      <td>${tagStat(o.statut)}</td><td>${act}</td></tr>`;}).join('');
+}
+
+let curOA=null;
+function openRecept(num){
+  curOA=OA_LIST.find(o=>o.num===num);if(!curOA) return;
+  document.getElementById('modal-recept-title').textContent=`Réceptionner ${num} — ${curOA.name}`;
+  document.getElementById('r-qty').value=curOA.qty;
+  document.getElementById('modal-reception').classList.add('open');
+}
+function saveReception(){
+  if(!curOA) return;
+  const qty=parseFloat(document.getElementById('r-qty').value)||0;
+  const ctrl=document.getElementById('r-ctrl').value||'QC';
+  const conf=document.getElementById('r-conf').value==='1';
+  const num=`BR-${String(cptBR++).padStart(5,'0')}`;
+  if(conf){STOCKS[curOA.article]=(STOCKS[curOA.article]||0)+qty;const m=qty*curOA.prixU;
+    ECRITURES.push({date:addDays(0),libelle:`Réception ${num} — ${curOA.name}`,debit:'31000',credit:'40100',montant:m,ref:num});}
+  BR_LIST.push({num,oa:curOA.num,article:curOA.article,name:curOA.name,qty,conf,ctrl,date:addDays(0)});
+  curOA.statut='Reçu';closeModal('reception');renderOA();renderStocks();
+}
+
+function renderReception(){
+  const att=OA_LIST.filter(o=>o.statut==='En attente');
+  document.getElementById('tbl-oa-attente').innerHTML=att.length?att.map(o=>`<tr>
+    <td><b style="color:var(--amber)">${o.num}</b></td>
+    <td>${o.article} <span style="color:var(--text2)">— ${o.name}</span></td>
+    <td>${fmtNum(o.qty)}</td><td style="font-size:11px">${fmtDate(o.dateLivraison)}</td>
+    <td><button class="btn btn-primary" style="font-size:10px;padding:3px 10px" onclick="openRecept('${o.num}')">Réceptionner</button></td></tr>`).join('')
+    :'<tr><td colspan="5" style="text-align:center;color:var(--text2);padding:16px">Aucun OA en attente</td></tr>';
+  document.getElementById('tbl-br').innerHTML=BR_LIST.length?BR_LIST.map(b=>`<tr>
+    <td><b style="color:var(--amber)">${b.num}</b></td><td>${b.oa}</td><td>${b.article}</td>
+    <td>${fmtNum(b.qty)}</td><td>${b.conf?'<span class="tag tag-ok">Conforme</span>':'<span class="tag tag-err">Non conforme</span>'}</td>
+    <td style="font-size:11px">${b.date}</td><td class="td-label">${b.ctrl}</td></tr>`).join('')
+    :'<tr><td colspan="7" style="text-align:center;color:var(--text2);padding:16px">Aucune réception</td></tr>';
+}
+
+function renderLivraisons(){
+  document.getElementById('tbl-livr-attente').innerHTML=COMMANDES.map(c=>{
+    const s=STOCKS[c.article]||0,ok=s>=c.qty;
+    return `<tr><td><b style="color:var(--amber)">${c.num}</b></td><td class="td-label">${c.client}</td>
+      <td>${c.qty}</td><td style="font-size:11px">${fmtDate(c.date)}</td>
+      <td style="color:${ok?'var(--green)':'var(--red)'}">${s}</td>
+      <td>${ok?`<button class="btn btn-success" style="font-size:10px;padding:3px 8px" onclick="livrer('${c.num}')">Expédier BL</button>`
+        :'<span style="color:var(--red);font-size:11px">Stock insuffisant</span>'}</td></tr>`;}).join('');
+  document.getElementById('tbl-bl').innerHTML=BL_LIST.length?BL_LIST.map(b=>`<tr>
+    <td><b style="color:var(--amber)">${b.num}</b></td><td class="td-label">${b.client}</td>
+    <td>${b.article}</td><td>${fmtNum(b.qty)}</td><td style="font-size:11px">${b.date}</td>
+    <td><b>${fmtNum(b.montant,2)} €</b></td></tr>`).join('')
+    :'<tr><td colspan="6" style="text-align:center;color:var(--text2);padding:16px">Aucune livraison</td></tr>';
+}
+function livrer(num){
+  const c=COMMANDES.find(x=>x.num===num);if(!c) return;
+  const s=STOCKS[c.article]||0;if(s<c.qty) return;
+  const bl=`BL-${String(cptBL++).padStart(5,'0')}`;
+  STOCKS[c.article]=s-c.qty;const m=c.qty*c.prix;
+  BL_LIST.push({num:bl,client:c.client,article:c.article,qty:c.qty,date:addDays(0),montant:m});
+  ECRITURES.push({date:addDays(0),libelle:`Livraison ${bl} — ${c.client}`,debit:'41100',credit:'70100',montant:m,ref:bl});
+  c.statut='Livrée';renderLivraisons();document.getElementById('kpi-velo').textContent=STOCKS['VELO-001']||0;
+}
+
+function renderCompta(){
+  const ventes=ECRITURES.filter(e=>e.credit==='70100').reduce((s,e)=>s+e.montant,0);
+  const achats=ECRITURES.filter(e=>e.credit==='40100').reduce((s,e)=>s+e.montant,0);
+  const prod=ECRITURES.filter(e=>e.credit==='71200').reduce((s,e)=>s+e.montant,0);
+  document.getElementById('kpi-ca').textContent=fmtNum(ventes,2)+' €';
+  document.getElementById('kpi-achats').textContent=fmtNum(achats,2)+' €';
+  document.getElementById('kpi-prod').textContent=fmtNum(prod,2)+' €';
+  const cpts={'31000':'Stocks MP','35000':'Stocks PF','40100':'Fournisseurs','41100':'Clients','70100':'Ventes PF','71200':'Prod. stockée'};
+  document.getElementById('tbl-compta').innerHTML=ECRITURES.length?ECRITURES.map(e=>`<tr>
+    <td style="font-size:11px">${e.date}</td><td class="td-label">${e.libelle}</td>
+    <td><span class="tag tag-plan">${e.debit}</span> <span style="color:var(--text2);font-size:10px">${cpts[e.debit]||''}</span></td>
+    <td><span class="tag tag-ok">${e.credit}</span> <span style="color:var(--text2);font-size:10px">${cpts[e.credit]||''}</span></td>
+    <td><b style="color:var(--amber)">${fmtNum(e.montant,2)} €</b></td>
+    <td style="color:var(--text2);font-size:11px">${e.ref}</td></tr>`).join('')
+    :'<tr><td colspan="6" style="text-align:center;color:var(--text2);padding:24px">Aucune écriture</td></tr>';
+}
+
+// ═══════════ MODALS ═══════════
+function showModal(id){if(id==='cmd')document.getElementById('f-date').value=addDays(14);document.getElementById('modal-'+id).classList.add('open');}
+function closeModal(id){document.getElementById('modal-'+id).classList.remove('open');}
+function saveCmd(){
+  const client=document.getElementById('f-client').value;
+  const article=document.getElementById('f-article').value;
+  const qty=parseFloat(document.getElementById('f-qty').value)||1;
+  const date=document.getElementById('f-date').value;
+  const prix=parseFloat(document.getElementById('f-prix').value)||0;
+  if(!client||!date) return;
+  COMMANDES.push({num:`CC-2025-${String(cptCmd++).padStart(3,'0')}`,client,article,qty,date,prix,statut:'Confirmée'});
+  closeModal('cmd');renderDashboard();renderCommandes();
+}
+document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');}));
+
+// ═══════════ INIT ═══════════
+renderDashboard();
+</script>
+</body>
+</html>
